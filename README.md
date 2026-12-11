@@ -14,3 +14,9 @@ Bare-metal driver in pure C (CMSIS) for **STM32F401CCU6 (Black Pill)** to initia
 | `PB6` | Alternate Function (`AF4`, Open-Drain) | `I2C1_SCL` (OLED Clock) |
 | `PB7` | Alternate Function (`AF4`, Open-Drain) | `I2C1_SDA` (OLED Data) |
 | `3V3` / `GND` | Power | Display power supply |
+
+## Hardware Setup
+
+![Breadboard Overview](photo1.jpg)
+
+![Close-up Wiring](photo2.jpg)
