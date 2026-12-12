@@ -67,6 +67,9 @@ void OLED_Init(void) {
     I2C1_Write(0x3C, 0x00, 0x81); // Контрастность
     I2C1_Write(0x3C, 0x00, 0xFF); // Или для прикола 0x05
     I2C1_Write(0x3C, 0x00, 0xAF); // Включить дисплей!
+
+    I2C1_Write(0x3C, 0x00, 0x20);
+    I2C1_Write(0x3C, 0x00, 0x00);
     I2C1_Write(0x3C, 0x00, 0xA4); // Зажечь ВСЕ пиксели белым! Или для прикола 0xA4
 }
 
@@ -74,6 +77,9 @@ int main(void) {
     I2C1_Init();   // Включаем шину I2C1 на пинах PB6 и PB7
     OLED_Init();   // Включаем экран и зажигаем все пиксели белым (команда 0xA5)
 
+    for(int i = 0; i < 1024; i++){
+    	I2C1_Write(0x3C, 0x40, 0x0F);
+    }
     while (1) {
         
     }

@@ -15,8 +15,12 @@ Bare-metal driver in pure C (CMSIS) for **STM32F401CCU6 (Black Pill)** to initia
 | `PB7` | Alternate Function (`AF4`, Open-Drain) | `I2C1_SDA` (OLED Data) |
 | `3V3` / `GND` | Power | Display power supply |
 
-## Hardware Setup
+## GDDRAM Pattern Rendering
+Switched the display from hardware test mode (`0xA5`) to normal RAM-driven output (`0xA4`) with **Horizontal Addressing Mode** (`0x20`, `0x00`).
 
-![Breadboard Overview](photo1.jpg)
+* **Memory Mapping:** Each transmitted data byte (`0x40` control prefix) fills a vertical column of 8 pixels (`D0` = top, `D7` = bottom) within the active page (`PAGE0`–`PAGE7`).
+* **Stripe Pattern:** Writing `0x0F` (`0b00001111`) across all 1024 bytes (`128 columns × 8 pages`) illuminates the upper 4 pixels of every page, creating 8 sharp horizontal stripes across the `128×64` matrix.
 
-![Close-up Wiring](photo2.jpg)
+![GDDRAM Zebra Pattern 1](zebra1.jpg)
+
+![GDDRAM Zebra Pattern 2](zebra2.jpg)
