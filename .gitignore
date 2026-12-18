@@ -6,3 +6,4 @@ Release/
 *.bin
 *.hex
 *.map
+build/

@@ -1,8 +1,18 @@
 #include "stm32f4xx.h"
+#include "string.h"
+#include "stdlib.h"
 
 void I2C1_Init(void);
 void I2C1_Write(uint8_t addr, uint8_t reg, uint8_t data);
 void OLED_Init(void);
+
+void OLED_DrawPixel(uint8_t x, uint8_t y);
+void OLED_Update(void);
+
+void OLED_Clear(void);
+void OLED_DrawLine(int x0, int y0, int x1, int y1);
+
+uint8_t oled_buffer[1024] = {0};
 
 void I2C1_Init(void) {
     // 1. Включаем тактирование GPIOB и модуля I2C1 (шина APB1)
@@ -57,7 +67,6 @@ void I2C1_Write(uint8_t addr, uint8_t reg, uint8_t data) {
 
     I2C1->CR1 |= I2C_CR1_STOP;             // Генерируем сигнал STOP
 }
-
 void OLED_Init(void) {
     I2C1_Write(0x3C, 0x00, 0xAE); // Выключить дисплей на время настройки
     I2C1_Write(0x3C, 0x00, 0xA8); // Multiplex Ratio
@@ -72,16 +81,56 @@ void OLED_Init(void) {
     I2C1_Write(0x3C, 0x00, 0x00);
     I2C1_Write(0x3C, 0x00, 0xA4); // Зажечь ВСЕ пиксели белым! Или для прикола 0xA4
 }
+void OLED_DrawPixel(uint8_t x, uint8_t y){
+	oled_buffer[x + (y / 8) * 128] |= (1U << (y % 8));
+}
+void OLED_Update(void){
+	I2C1_Write(0x3C, 0x00, 0x21); // Задаём границы столбцов:
+	I2C1_Write(0x3C, 0x00, 0);    // от 0
+	I2C1_Write(0x3C, 0x00, 127);  // до 127
 
+	I2C1_Write(0x3C, 0x00, 0x22); // Задаём границы страниц:
+	I2C1_Write(0x3C, 0x00, 0);    // от 0
+	I2C1_Write(0x3C, 0x00, 7);    // до 7
+
+
+    for(int i = 0; i < 1024; i++){
+    	I2C1_Write(0x3C, 0x40, oled_buffer[i]);
+    }
+}
+void OLED_Clear(void){
+	memset(oled_buffer, 0, 1024);
+}
+void OLED_DrawLine(int x0, int y0, int x1, int y1) {
+    int dx = abs(x1 - x0);
+    int sx = (x0 < x1) ? 1 : -1;
+    int dy = -abs(y1 - y0);
+    int sy = (y0 < y1) ? 1 : -1;
+    int err = dx + dy;
+
+    while (1) {
+        if (x0 >= 0 && x0 < 128 && y0 >= 0 && y0 < 64) {
+            OLED_DrawPixel(x0, y0);
+        }
+        if (x0 == x1 && y0 == y1) break;
+        int e2 = 2 * err;
+        if (e2 >= dy) { err += dy; x0 += sx; }
+        if (e2 <= dx) { err += dx; y0 += sy; }
+    }
+}
 int main(void) {
     I2C1_Init();   // Включаем шину I2C1 на пинах PB6 и PB7
     OLED_Init();   // Включаем экран и зажигаем все пиксели белым (команда 0xA5)
 
-    for(int i = 0; i < 1024; i++){
-    	I2C1_Write(0x3C, 0x40, 0x0F);
-    }
+    OLED_Clear();
+    OLED_DrawLine(0, 0, 127, 0);     // Верх
+    OLED_DrawLine(127, 0, 127, 63);  // Право
+    OLED_DrawLine(127, 63, 0, 63);   // Низ
+    OLED_DrawLine(0, 63, 0, 0);      // Лево
+    OLED_DrawLine(0, 0, 127, 63);    // Диагональ 1
+    OLED_DrawLine(127, 0, 0, 63);    // Диагональ 2
+    OLED_Update();
     while (1) {
-        
     }
 }
 

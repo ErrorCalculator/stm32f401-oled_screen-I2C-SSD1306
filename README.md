@@ -15,12 +15,18 @@ Bare-metal driver in pure C (CMSIS) for **STM32F401CCU6 (Black Pill)** to initia
 | `PB7` | Alternate Function (`AF4`, Open-Drain) | `I2C1_SDA` (OLED Data) |
 | `3V3` / `GND` | Power | Display power supply |
 
-## GDDRAM Pattern Rendering
-Switched the display from hardware test mode (`0xA5`) to normal RAM-driven output (`0xA4`) with **Horizontal Addressing Mode** (`0x20`, `0x00`).
+## 2D Graphics Engine (Framebuffer)
+Implemented a `1024-byte` (`128 × 64` bits) software framebuffer in SRAM to render arbitrary 2D primitives before flushing the frame to the `SSD1306` GDDRAM via `I2C1`.
+* **Pixel Mapping (`OLED_DrawPixel`):** Maps `(x, y)` coordinates to page bytes (`x + (y / 8) * 128`) and sets individual vertical bits (`1 << (y % 8)`).
+* **Line Drawing (`OLED_DrawLine`):** Implemented integer-only **Bresenham's line algorithm** to render borders and diagonals without floating-point overhead.
 
-* **Memory Mapping:** Each transmitted data byte (`0x40` control prefix) fills a vertical column of 8 pixels (`D0` = top, `D7` = bottom) within the active page (`PAGE0`–`PAGE7`).
-* **Stripe Pattern:** Writing `0x0F` (`0b00001111`) across all 1024 bytes (`128 columns × 8 pages`) illuminates the upper 4 pixels of every page, creating 8 sharp horizontal stripes across the `128×64` matrix.
+## Build & Flash (CLI Workflow)
+The project is decoupled from heavy IDEs and builds directly via `arm-none-eabi-gcc` and GNU Make:
+* `make` — compiles C/Assembly sources and links the binary using `STM32F401CCUX_FLASH.ld`.
+* `make flash` — flashes `build/firmware.bin` at `0x08000000` via `st-flash`.
+* `make clean` — removes build artifacts.
 
-![GDDRAM Zebra Pattern 1](zebra1.jpg)
 
-![GDDRAM Zebra Pattern 2](zebra2.jpg)
+![GDDRAM Envelope Pattern 1](envelope1.jpg)
+
+![GDDRAM Envelope Pattern 2](envelope2.jpg)
